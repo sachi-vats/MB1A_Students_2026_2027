@@ -41,3 +41,11 @@ for (i in seq_len(10)) {
 gt(breakfast_df)
 ```
 
+## Using Binomial Functions
+```{r}
+count_flowers <- rbinom(124, 200, 0.6)
+p_less_than_125 <- sum(count_flowers <= 125) / length(count_flowers)
+p_more_than_equal_125 <- 1-p_less_than_125
+print (p_more_than_equal_125)
+```
+
