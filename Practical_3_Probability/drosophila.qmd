@@ -1,0 +1,65 @@
+---
+title: "Drosophila"
+author: "Sachi Vats"
+---
+
+```{r}
+library(tidyverse)
+library(gt)
+set.seed(42)
+```
+
+```{r}
+drosophila <- read_csv("data/drosophila_counts.csv")
+dros_summary <- drosophila |> summarise(
+    total_nm = sum(Novel_Mutation_Count),
+    max_nm = max(Novel_Mutation_Count),
+    mean_nm = mean(Novel_Mutation_Count),
+    variance_nm = var(Novel_Mutation_Count)
+  )
+gt(dros_summary)
+```
+
+```{r}
+ggplot(drosophila, aes(x = Novel_Mutation_Count)) +
+  geom_bar()
+```
+
+```{r}
+sample_mean <- dros_summary |> pull(mean_nm)
+n_populations <- nrow(drosophila)
+
+mean_sim <- c()
+var_sim <- c()
+
+for (i in 1:1000) {
+  simulated_counts <- rpois(
+    n = n_populations,
+    lambda = sample_mean
+  )
+  mean_sim <- c(mean_sim, mean(simulated_counts))
+  var_sim <- c(var_sim, var(simulated_counts))
+  
+df_sim <- tibble(
+  mean = mean_sim,
+  var = var_sim,
+  diff = abs(mean_sim - var_sim)
+)
+}
+```
+
+## Plotting differences between mean and variance
+```{r}
+ggplot(df_sim, aes(x = diff)) +
+  geom_histogram(bins = 50) +
+  ggtitle("Difference between mean and variance across samples - Simulated") +
+  xlab("Difference between mean and variance") +
+  ylab("Number of simulations") +
+  theme_minimal()
+
+# Calculate the percentage of your simulated samples in which the difference between the sample mean and sample variance is greater than the difference observed in the study.
+sample_diff <- (abs(dros_summary$mean_nm - dros_summary$variance_nm))
+percentage <- sum(df_sim$diff > sample_diff) / length(df_sim$diff)
+print (percentage)
+```
+
